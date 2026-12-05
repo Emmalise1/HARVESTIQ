@@ -69,9 +69,11 @@ class MoreScreen extends StatelessWidget {
                   StatusBadge(
                     label: user?.mode == SessionMode.demo
                         ? strings.t('common.demoBadge')
-                        : user?.mode == SessionMode.localAccount
-                            ? strings.t('more.account')
-                            : strings.t('more.guest'),
+                        : user?.mode == SessionMode.cloudAccount
+                            ? strings.t('settings.account.cloud')
+                            : user?.mode == SessionMode.localAccount
+                                ? strings.t('more.account')
+                                : strings.t('more.guest'),
                     color: AppColors.forest,
                     background: AppColors.sage,
                   ),

@@ -64,12 +64,14 @@ class SecondaryButton extends StatelessWidget {
     this.onPressed,
     this.icon,
     this.expanded = true,
+    this.foreground = AppColors.forest,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
   final bool expanded;
+  final Color foreground;
 
   @override
   Widget build(BuildContext context) {
@@ -77,13 +79,20 @@ class SecondaryButton extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (icon != null) ...[
-          Icon(icon, size: 20),
+          Icon(icon, size: 20, color: foreground),
           const SizedBox(width: AppSpace.sm),
         ],
         Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
       ],
     );
-    final button = OutlinedButton(onPressed: onPressed, child: child);
+    final button = OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: foreground,
+        side: BorderSide(color: foreground),
+      ),
+      onPressed: onPressed,
+      child: child,
+    );
     return expanded ? SizedBox(width: double.infinity, child: button) : button;
   }
 }

@@ -189,14 +189,16 @@ class SettingsScreen extends StatelessWidget {
                 Row(
                   children: [
                     Icon(
-                      state.syncConfigured ? Icons.cloud_done_rounded : Icons.smartphone_rounded,
+                      state.cloudAvailable ? Icons.cloud_done_rounded : Icons.smartphone_rounded,
                       color: AppColors.forest,
                       size: 20,
                     ),
                     const SizedBox(width: AppSpace.sm),
                     Expanded(
                       child: Text(
-                        strings.t('settings.sync.local'),
+                        strings.t(
+                          state.cloudAvailable ? 'settings.sync.cloud' : 'settings.sync.local',
+                        ),
                         style: theme.textTheme.bodyMedium,
                       ),
                     ),
@@ -209,6 +211,20 @@ class SettingsScreen extends StatelessWidget {
                       : strings.tf('settings.sync.pending', {'count': '${state.pendingOperationCount}'}),
                   style: theme.textTheme.bodySmall?.copyWith(color: AppColors.secondary),
                 ),
+                if (state.cloudAvailable && !state.cloudSignedIn) ...[
+                  const SizedBox(height: AppSpace.sm),
+                  Text(
+                    strings.t('settings.sync.cloudReady'),
+                    style: theme.textTheme.bodySmall?.copyWith(color: AppColors.secondary),
+                  ),
+                ],
+                if (!state.cloudAvailable && state.cloudDiagnostic.isNotEmpty) ...[
+                  const SizedBox(height: AppSpace.sm),
+                  Text(
+                    state.cloudDiagnostic,
+                    style: theme.textTheme.bodySmall?.copyWith(color: AppColors.secondary),
+                  ),
+                ],
                 if (state.syncMessage.isNotEmpty) ...[
                   const SizedBox(height: AppSpace.sm),
                   Text(
@@ -222,6 +238,23 @@ class SettingsScreen extends StatelessWidget {
                   icon: Icons.sync_rounded,
                   onPressed: () => state.syncNow(),
                 ),
+                if (state.cloudSignedIn) ...[
+                  const SizedBox(height: AppSpace.sm),
+                  SecondaryButton(
+                    label: strings.t('settings.sync.migrate'),
+                    icon: Icons.cloud_upload_outlined,
+                    onPressed: () async {
+                      final completed = await state.migrateToCloud();
+                      if (!context.mounted) return;
+                      ToastNotification.show(
+                        context,
+                        completed
+                            ? strings.t('settings.sync.migrated')
+                            : state.migrationMessage,
+                      );
+                    },
+                  ),
+                ],
               ],
             ),
           ),
@@ -238,7 +271,8 @@ class SettingsScreen extends StatelessWidget {
                   label: strings.t('settings.account'),
                   value: switch (state.user?.mode) {
                     SessionMode.demo => strings.t('common.demoBadge'),
-                    SessionMode.localAccount => 'Local',
+                    SessionMode.localAccount => strings.t('settings.account.local'),
+                    SessionMode.cloudAccount => strings.t('settings.account.cloud'),
                     _ => strings.t('more.guest'),
                   },
                 ),

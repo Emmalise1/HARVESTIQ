@@ -328,6 +328,7 @@ class _HeroCard extends StatelessWidget {
                             Expanded(
                               child: SecondaryButton(
                                 label: strings.t('dashboard.hero.secondary'),
+                                foreground: AppColors.white,
                                 onPressed: () =>
                                     ShellScope.of(context).selectTab(1),
                               ),

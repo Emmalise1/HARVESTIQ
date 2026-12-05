@@ -1,0 +1,64 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function ownedRecord(uid, recordId) {
+      return isOwner(uid)
+        && request.resource.data.ownerUid == uid
+        && request.resource.data.id == recordId
+        && request.resource.data.ownerUid is string
+        && request.resource.data.schemaVersion is int
+        && request.resource.data.clientUpdatedAt is string
+        && request.resource.data.clientUpdatedAt.size() <= 40
+        && recordId.size() <= 128;
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() < 120
+        && request.resource.data.email is string
+        && request.resource.data.email.size() < 254
+        && request.resource.data.preferences is map;
+      allow delete: if isOwner(uid);
+
+      match /{collection}/{recordId} {
+        allow read, delete: if isOwner(uid)
+          && collection in [
+            'plots',
+            'calculations',
+            'schedules',
+            'applications',
+            'seasons',
+            'products',
+            'crops'
+          ];
+        allow create, update: if isOwner(uid)
+          && collection in [
+            'plots',
+            'calculations',
+            'schedules',
+            'applications',
+            'seasons',
+            'products',
+            'crops'
+          ]
+          && ownedRecord(uid, recordId);
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

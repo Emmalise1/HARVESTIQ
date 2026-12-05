@@ -124,7 +124,7 @@ class _AuthScreenState extends State<AuthScreen> {
   Future<void> _openRecovery() async {
     final strings = Strings.of(context);
     final emailController = TextEditingController(text: _emailController.text);
-    final result = await showModalBottomSheet<bool>(
+    final result = await showModalBottomSheet<PasswordResetResult>(
       context: context,
       isScrollControlled: true,
       builder: (sheetContext) {
@@ -157,12 +157,12 @@ class _AuthScreenState extends State<AuthScreen> {
                   const SizedBox(height: AppSpace.lg),
                   PrimaryButton(
                     label: strings.t('auth.recover.action'),
-                    onPressed: () {
-                      final exists = context.read<AppState>().accounts.any(
-                            (account) =>
-                                account.email == emailController.text.trim().toLowerCase(),
-                          );
-                      Navigator.of(sheetContext).pop(exists);
+                    onPressed: () async {
+                      Navigator.of(sheetContext).pop(
+                        await context.read<AppState>().requestPasswordReset(
+                              emailController.text,
+                            ),
+                      );
                     },
                   ),
                   const SizedBox(height: AppSpace.md),
@@ -174,9 +174,13 @@ class _AuthScreenState extends State<AuthScreen> {
       },
     );
     if (!mounted || result == null) return;
-    final message = result
-        ? strings.t('auth.recover.found')
-        : strings.t('auth.recover.missing');
+    final state = context.read<AppState>();
+    final message = switch (result) {
+      PasswordResetResult.sent => strings.t('auth.recover.sent'),
+      PasswordResetResult.localAccountFound => strings.t('auth.recover.found'),
+      PasswordResetResult.failed => state.authError ?? strings.t('auth.recover.failed'),
+      PasswordResetResult.notFound => strings.t('auth.recover.missing'),
+    };
     if (!mounted) return;
     showDialog<void>(
       context: context,

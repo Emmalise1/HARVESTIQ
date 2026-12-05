@@ -125,6 +125,9 @@ class LocalizationTables {
     'auth.recover.found':
         'An account exists for this email. Sign out of any session and use the password you set when you created it. If you have lost the password, create a new account and import your records again.',
     'auth.recover.missing': 'No account for that email address was found on this device.',
+    'auth.recover.sent':
+        'If an account exists for that email address, a password reset link is on its way. Check your inbox and your spam folder.',
+    'auth.recover.failed': 'We could not send the reset email. Please try again.',
     'auth.demo.action': 'Explore a demo farm',
     'auth.demo.subtitle': 'Look around with sample plots, products and a maize plan.',
     'auth.guest.action': 'Continue without an account',
@@ -486,8 +489,16 @@ class LocalizationTables {
     'settings.textSize.large': 'Large',
     'settings.textSize.veryLarge': 'Very large',
     'settings.account': 'Account information',
+    'settings.account.local': 'Local',
+    'settings.account.cloud': 'Cloud',
     'settings.sync': 'Storage and sync',
     'settings.sync.local': 'Local storage is active. Your records live on this device.',
+    'settings.sync.cloud':
+        'Cloud backup is ready. Your records are saved on this device first and then synchronised.',
+    'settings.sync.cloudReady':
+        'Sign in with a cloud account to back up this device and reach your records from another phone.',
+    'settings.sync.migrate': 'Back up records on this device',
+    'settings.sync.migrated': 'Backup complete.',
     'settings.sync.pending': '{count} changes waiting for cloud backup.',
     'settings.sync.none': 'No changes waiting.',
     'settings.sync.action': 'Sync now',

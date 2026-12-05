@@ -16,7 +16,7 @@ enum Provenance { verified, demonstration }
 
 enum ScheduleStatus { planned, completed, skipped }
 
-enum SessionMode { guest, localAccount, demo }
+enum SessionMode { guest, localAccount, cloudAccount, demo }
 
 class UnitLabels {
   static const Map<AreaUnit, String> area = {

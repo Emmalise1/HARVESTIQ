@@ -69,20 +69,20 @@ TextTheme _textTheme(TextTheme base, double scale) {
   }
 
   return base.copyWith(
-    displayLarge: heading(44, 8, 1.05, tracking: -1.2),
-    displayMedium: heading(36, 8, 1.08, tracking: -0.8),
-    headlineLarge: heading(30, 7, 1.15, tracking: -0.5),
-    headlineMedium: heading(26, 7, 1.2, tracking: -0.4),
-    headlineSmall: heading(22, 7, 1.25, tracking: -0.2),
-    titleLarge: heading(19, 7, 1.3),
-    titleMedium: heading(16, 7, 1.35),
-    titleSmall: heading(14, 7, 1.35),
-    bodyLarge: body(16, 4, 1.55),
-    bodyMedium: body(14, 4, 1.5),
-    bodySmall: body(12.5, 4, 1.45),
-    labelLarge: body(15, 6, 1.3),
-    labelMedium: body(13, 6, 1.3),
-    labelSmall: body(11.5, 6, 1.3, color: AppColors.secondary),
+    displayLarge: heading(44, 8, 1.05, tracking: -1.2, color: AppColors.textPrimary),
+    displayMedium: heading(36, 8, 1.08, tracking: -0.8, color: AppColors.textPrimary),
+    headlineLarge: heading(30, 7, 1.15, tracking: -0.5, color: AppColors.textPrimary),
+    headlineMedium: heading(26, 7, 1.2, tracking: -0.4, color: AppColors.textPrimary),
+    headlineSmall: heading(22, 7, 1.25, tracking: -0.2, color: AppColors.textPrimary),
+    titleLarge: heading(19, 7, 1.3, color: AppColors.textPrimary),
+    titleMedium: heading(16, 7, 1.35, color: AppColors.textPrimary),
+    titleSmall: heading(14, 7, 1.35, color: AppColors.textPrimary),
+    bodyLarge: body(16, 4, 1.55, color: AppColors.textPrimary),
+    bodyMedium: body(14, 4, 1.5, color: AppColors.textPrimary),
+    bodySmall: body(12.5, 4, 1.45, color: AppColors.textSecondary),
+    labelLarge: body(15, 6, 1.3, color: AppColors.textPrimary),
+    labelMedium: body(13, 6, 1.3, color: AppColors.textPrimary),
+    labelSmall: body(11.5, 6, 1.3, color: AppColors.textSecondary),
   );
 }
 
@@ -205,9 +205,16 @@ class AppTheme {
       chipTheme: base.chipTheme.copyWith(
         backgroundColor: AppColors.white,
         selectedColor: AppColors.forest,
+        checkmarkColor: AppColors.white,
         side: const BorderSide(color: AppColors.border),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.pill)),
-        labelStyle: textTheme.labelMedium,
+        labelStyle: textTheme.labelMedium?.copyWith(
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? AppColors.white
+                : AppColors.textPrimary,
+          ),
+        ),
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.xs),
       ),
       bottomSheetTheme: const BottomSheetThemeData(

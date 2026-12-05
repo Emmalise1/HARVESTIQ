@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,138 +12,31 @@ import '../engine/calculation_engine.dart';
 import '../engine/explanation_engine.dart';
 import '../engine/schedule_planner.dart';
 import '../models/models.dart';
+import '../services/backend/cloud_auth.dart';
+import '../services/backend/harvest_backend.dart';
+import '../services/backend/sync_types.dart';
+import 'farm_snapshot.dart';
 import 'seed_data.dart';
 
-enum SyncStatus { idle, notConfigured, syncing, synced, failed }
+export 'farm_snapshot.dart';
+export '../services/backend/sync_types.dart';
 
-class PendingOperation {
-  const PendingOperation({required this.type, required this.recordId, required this.at});
-
-  final String type;
-  final String recordId;
-  final DateTime at;
-
-  Map<String, dynamic> toJson() =>
-      {'type': type, 'recordId': recordId, 'at': at.toIso8601String()};
-
-  factory PendingOperation.fromJson(Map<String, dynamic> json) => PendingOperation(
-        type: json['type'] as String? ?? '',
-        recordId: json['recordId'] as String? ?? '',
-        at: DateTime.tryParse(json['at'] as String? ?? '') ?? DateTime(2026),
-      );
-}
-
-class SyncReport {
-  const SyncReport({required this.status, required this.message});
-
-  final SyncStatus status;
-  final String message;
-}
-
-abstract class SyncService {
-  bool get isConfigured;
-
-  Future<SyncReport> push({
-    required List<PendingOperation> operations,
-    required Map<String, dynamic> snapshot,
-  });
-}
-
-class LocalOnlySyncService implements SyncService {
-  const LocalOnlySyncService();
-
-  @override
-  bool get isConfigured => false;
-
-  @override
-  Future<SyncReport> push({
-    required List<PendingOperation> operations,
-    required Map<String, dynamic> snapshot,
-  }) async {
-    return const SyncReport(
-      status: SyncStatus.notConfigured,
-      message:
-          'Your records are stored safely on this device. Cloud backup is not configured for this installation, so nothing was sent anywhere.',
-    );
-  }
-}
-
-class FarmSnapshot {
-  FarmSnapshot({
-    List<Plot>? plots,
-    List<Crop>? crops,
-    List<FertiliserProduct>? products,
-    List<CalculationRecord>? calculations,
-    List<ScheduleEntry>? scheduleEntries,
-    List<ApplicationRecord>? applications,
-    List<SeasonRecord>? seasons,
-    List<PendingOperation>? pendingOperations,
-  })  : plots = plots ?? [],
-        crops = crops ?? [],
-        products = products ?? [],
-        calculations = calculations ?? [],
-        scheduleEntries = scheduleEntries ?? [],
-        applications = applications ?? [],
-        seasons = seasons ?? [],
-        pendingOperations = pendingOperations ?? [];
-
-  final List<Plot> plots;
-  final List<Crop> crops;
-  final List<FertiliserProduct> products;
-  final List<CalculationRecord> calculations;
-  final List<ScheduleEntry> scheduleEntries;
-  final List<ApplicationRecord> applications;
-  final List<SeasonRecord> seasons;
-  final List<PendingOperation> pendingOperations;
-
-  Map<String, dynamic> toJson() => {
-        'plots': plots.map((e) => e.toJson()).toList(),
-        'crops': crops.map((e) => e.toJson()).toList(),
-        'products': products.map((e) => e.toJson()).toList(),
-        'calculations': calculations.map((e) => e.toJson()).toList(),
-        'scheduleEntries': scheduleEntries.map((e) => e.toJson()).toList(),
-        'applications': applications.map((e) => e.toJson()).toList(),
-        'seasons': seasons.map((e) => e.toJson()).toList(),
-        'pendingOperations': pendingOperations.map((e) => e.toJson()).toList(),
-      };
-
-  factory FarmSnapshot.fromJson(Map<String, dynamic> json) => FarmSnapshot(
-        plots: ((json['plots'] as List?) ?? [])
-            .map((e) => Plot.fromJson((e as Map).cast<String, dynamic>()))
-            .toList(),
-        crops: ((json['crops'] as List?) ?? [])
-            .map((e) => Crop.fromJson((e as Map).cast<String, dynamic>()))
-            .toList(),
-        products: ((json['products'] as List?) ?? [])
-            .map((e) => FertiliserProduct.fromJson((e as Map).cast<String, dynamic>()))
-            .toList(),
-        calculations: ((json['calculations'] as List?) ?? [])
-            .map((e) => CalculationRecord.fromJson((e as Map).cast<String, dynamic>()))
-            .toList(),
-        scheduleEntries: ((json['scheduleEntries'] as List?) ?? [])
-            .map((e) => ScheduleEntry.fromJson((e as Map).cast<String, dynamic>()))
-            .toList(),
-        applications: ((json['applications'] as List?) ?? [])
-            .map((e) => ApplicationRecord.fromJson((e as Map).cast<String, dynamic>()))
-            .toList(),
-        seasons: ((json['seasons'] as List?) ?? [])
-            .map((e) => SeasonRecord.fromJson((e as Map).cast<String, dynamic>()))
-            .toList(),
-        pendingOperations: ((json['pendingOperations'] as List?) ?? [])
-            .map((e) => PendingOperation.fromJson((e as Map).cast<String, dynamic>()))
-            .toList(),
-      );
-}
+enum PasswordResetResult { sent, localAccountFound, notFound, failed }
 
 class AppState extends ChangeNotifier {
-  AppState({SyncService? syncService}) : _syncService = syncService ?? const LocalOnlySyncService();
+  AppState({SyncService? syncService, HarvestBackend? backend})
+      : _backend = backend ?? HarvestBackend.local() {
+    _syncService = syncService ?? _backend.sync;
+  }
 
   static const String _sessionKey = 'harvestiq.session.v1';
   static const String _accountsKey = 'harvestiq.accounts.v1';
   static const String _settingsKey = 'harvestiq.settings.v1';
   static const String _dataPrefix = 'harvestiq.data.v1.';
+  static const String _migrationPrefix = 'harvestiq.migration.v1.';
 
-  final SyncService _syncService;
+  late final SyncService _syncService;
+  final HarvestBackend _backend;
   final _uuid = const Uuid();
   final Random _random = Random.secure();
 
@@ -154,7 +49,10 @@ class AppState extends ChangeNotifier {
   bool _demoSeeded = false;
   SyncStatus _syncStatus = SyncStatus.idle;
   String _syncMessage = '';
+  String _migrationMessage = '';
   String? _authError;
+  String? _cloudError;
+  StreamSubscription<List<ConnectivityResult>>? _connectivity;
 
   AppUser? get user => _user;
   UserSettings get settings => _settings;
@@ -162,7 +60,15 @@ class AppState extends ChangeNotifier {
   bool get hasAccount => _user != null;
   SyncStatus get syncStatus => _syncStatus;
   String get syncMessage => _syncMessage;
+  String get migrationMessage => _migrationMessage;
   String? get authError => _authError;
+  String? get cloudError => _cloudError;
+  HarvestBackend get backend => _backend;
+  bool get cloudAvailable => _backend.cloudAvailable;
+  bool get cloudSignedIn => _user?.mode == SessionMode.cloudAccount && _backend.isSignedIn;
+  String get cloudDiagnostic => _backend.diagnostic;
+  bool get hasMigratedLocalData =>
+      _user != null && _preferences?.getString('$_migrationPrefix${_user!.id}') != null;
   List<AppUser> get accounts => List.unmodifiable(_accounts);
   bool get syncConfigured => _syncService.isConfigured;
   int get pendingOperationCount => _data.pendingOperations.length;
@@ -240,6 +146,15 @@ class AppState extends ChangeNotifier {
     if (settingsJson != null) {
       _settings = UserSettings.fromJson(jsonDecode(settingsJson) as Map<String, dynamic>);
     }
+    final cloudSession = _backend.auth.currentSession;
+    if (cloudSession != null) {
+      _user = _userFromCloud(cloudSession);
+      await _loadData(cloudSession.uid);
+      _registerConnectivity();
+      _ready = true;
+      notifyListeners();
+      return;
+    }
     final sessionJson = _preferences!.getString(_sessionKey);
     if (sessionJson != null) {
       final session = jsonDecode(sessionJson) as Map<String, dynamic>;
@@ -257,6 +172,7 @@ class AppState extends ChangeNotifier {
         await _loadData(ownerId);
       }
     }
+    _registerConnectivity();
     _ready = true;
     notifyListeners();
   }
@@ -350,6 +266,9 @@ class AppState extends ChangeNotifier {
   }
 
   void _record(String type, String recordId) {
+    _data.pendingOperations.removeWhere(
+      (operation) => operation.type == type && operation.recordId == recordId,
+    );
     _data.pendingOperations.add(
       PendingOperation(type: type, recordId: recordId, at: DateTime.now()),
     );
@@ -363,6 +282,115 @@ class AppState extends ChangeNotifier {
     _record(type, recordId);
     notifyListeners();
     await _persistAll();
+    _queueAutoSync();
+  }
+
+  void _queueAutoSync() {
+    if (!_syncService.isConfigured || _demoSeeded) return;
+    if (_data.pendingOperations.isEmpty) return;
+    unawaited(syncNow());
+  }
+
+  void _registerConnectivity() {
+    if (!_backend.cloudAvailable || _connectivity != null) return;
+    _connectivity = Connectivity().onConnectivityChanged.listen((results) {
+      final online = results.any((result) => result != ConnectivityResult.none);
+      if (online && _syncService.isConfigured && _data.pendingOperations.isNotEmpty) {
+        unawaited(syncNow());
+      }
+    });
+  }
+
+  AppUser _userFromCloud(CloudSession session) => AppUser(
+        id: session.uid,
+        name: session.displayName.trim().isEmpty ? 'Farmer' : session.displayName.trim(),
+        email: session.email,
+        mode: SessionMode.cloudAccount,
+        createdAt: DateTime.now(),
+      );
+
+  Future<void> _prepareCloudData(String ownerId, FarmSnapshot? guestData) async {
+    final raw = _preferences!.getString('$_dataPrefix$ownerId');
+    if (raw != null) {
+      _data = FarmSnapshot.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      await _writeData(ownerId);
+      return;
+    }
+    _data = FarmSnapshot();
+    if (guestData != null) _adoptGuestData(guestData, ownerId);
+    for (final crop in SeedData.crops()) {
+      if (!_data.crops.any((existing) => existing.id == crop.id)) _data.crops.add(crop);
+    }
+    for (final product in SeedData.products()) {
+      if (!_data.products.any((existing) => existing.id == product.id)) {
+        _data.products.add(product);
+      }
+    }
+    await _writeData(ownerId);
+  }
+
+  void _adoptGuestData(FarmSnapshot guest, String ownerId) {
+    for (final plot in guest.plots.where((plot) => !plot.isDemo)) {
+      final record = _rekey(plot.toJson(), ownerId, Plot.fromJson);
+      _data.plots.add(record);
+      _record('plot.upsert', record.id);
+    }
+    for (final calculation in guest.calculations.where((value) => !value.isDemo)) {
+      final record = _rekey(calculation.toJson(), ownerId, CalculationRecord.fromJson);
+      _data.calculations.add(record);
+      _record('calculation.upsert', record.id);
+    }
+    for (final entry in guest.scheduleEntries) {
+      final record = _rekey(entry.toJson(), ownerId, ScheduleEntry.fromJson);
+      _data.scheduleEntries.add(record);
+      _record('schedule.upsert', record.id);
+    }
+    for (final application in guest.applications.where((value) => !value.isDemo)) {
+      final record = _rekey(application.toJson(), ownerId, ApplicationRecord.fromJson);
+      _data.applications.add(record);
+      _record('application.upsert', record.id);
+    }
+    for (final season in guest.seasons.where((value) => !value.isDemo)) {
+      final record = _rekey(season.toJson(), ownerId, SeasonRecord.fromJson);
+      _data.seasons.add(record);
+      _record('season.upsert', record.id);
+    }
+    for (final product in guest.products) {
+      if (!_data.products.any((existing) => existing.id == product.id)) {
+        _data.products.add(_rekey(product.toJson(), ownerId, FertiliserProduct.fromJson));
+        _record('product.upsert', product.id);
+      }
+    }
+    for (final crop in guest.crops) {
+      if (!_data.crops.any((existing) => existing.id == crop.id)) {
+        _data.crops.add(_rekey(crop.toJson(), ownerId, Crop.fromJson));
+        _record('crop.upsert', crop.id);
+      }
+    }
+  }
+
+  T _rekey<T>(
+    Map<String, dynamic> json,
+    String ownerId,
+    T Function(Map<String, dynamic>) parse,
+  ) {
+    final copy = Map<String, dynamic>.from(json)..['ownerId'] = ownerId;
+    return parse(copy);
+  }
+
+  Future<void> _writeCloudProfile() async {
+    final store = _backend.store;
+    final user = _user;
+    if (store == null || user == null || !store.isSignedIn) return;
+    try {
+      await store.writeUserProfile({
+        'uid': user.id,
+        'fullName': user.name,
+        'email': user.email,
+        'updatedAt': DateTime.now().toIso8601String(),
+        'preferences': _settings.toJson(),
+      });
+    } catch (_) {}
   }
 
   void clearAuthError() {
@@ -381,6 +409,21 @@ class AppState extends ChangeNotifier {
   }
 
   Future<bool> signUp({required String name, required String email, required String password}) async {
+    if (!_backend.cloudAvailable) {
+      return _localSignUp(name: name, email: email, password: password);
+    }
+    final guestData = _user?.mode == SessionMode.guest ? _data : null;
+    return _runCloudAuth(
+      () => _backend.auth.signUp(name: name, email: email, password: password),
+      guestData: guestData,
+    );
+  }
+
+  Future<bool> _localSignUp({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
     final normalisedEmail = email.trim().toLowerCase();
     if (_accounts.any((account) => account.email == normalisedEmail)) {
       _authError = 'An account already exists for this email address. Sign in instead.';
@@ -410,6 +453,51 @@ class AppState extends ChangeNotifier {
   }
 
   Future<bool> signIn({required String email, required String password}) async {
+    if (!_backend.cloudAvailable) {
+      return _localSignIn(email: email, password: password);
+    }
+    final guestData = _user?.mode == SessionMode.guest ? _data : null;
+    return _runCloudAuth(
+      () => _backend.auth.signIn(email: email, password: password),
+      guestData: guestData,
+    );
+  }
+
+  Future<bool> _runCloudAuth(
+    Future<CloudSession> Function() action, {
+    required FarmSnapshot? guestData,
+  }) async {
+    final previousUser = _user;
+    final previousData = _data;
+    _authError = null;
+    _cloudError = null;
+    try {
+      final session = await action();
+      final user = _userFromCloud(session);
+      _user = user;
+      await _prepareCloudData(user.id, guestData);
+      await _writeCloudProfile();
+      await _persistAll();
+      _registerConnectivity();
+      notifyListeners();
+      if (_data.pendingOperations.isNotEmpty) unawaited(syncNow());
+      return true;
+    } on CloudAuthFailure catch (failure) {
+      _authError = failure.message;
+      _user = previousUser;
+      _data = previousData;
+      notifyListeners();
+      return false;
+    } catch (_) {
+      _authError = 'We could not reach the cloud service. Check your connection and try again.';
+      _user = previousUser;
+      _data = previousData;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> _localSignIn({required String email, required String password}) async {
     final normalisedEmail = email.trim().toLowerCase();
     final matches = _accounts.where((account) => account.email == normalisedEmail).toList();
     if (matches.isEmpty) {
@@ -464,18 +552,43 @@ class AppState extends ChangeNotifier {
   bool get isDemoSession => _user?.mode == SessionMode.demo || _demoSeeded;
 
   Future<void> signOut() async {
+    if (_backend.cloudAvailable && _backend.auth.currentSession != null) {
+      try {
+        await _backend.auth.signOut();
+      } on CloudAuthFailure catch (failure) {
+        _authError = failure.message;
+      }
+    }
     _user = null;
     _data = FarmSnapshot();
     _demoSeeded = false;
+    _syncStatus = SyncStatus.idle;
+    _syncMessage = '';
     await _preferences?.remove(_sessionKey);
     notifyListeners();
   }
 
   Future<void> deleteAccount() async {
     final id = _user?.id;
+    final cloud = _backend.cloudAvailable && _user?.mode == SessionMode.cloudAccount;
+    if (cloud) {
+      try {
+        await _backend.store?.deleteAllRecords();
+        await _backend.auth.deleteAccount();
+      } on CloudAuthFailure catch (failure) {
+        _authError = failure.message;
+        notifyListeners();
+        return;
+      } catch (_) {
+        _authError = 'We could not delete the cloud account. Check your connection and try again.';
+        notifyListeners();
+        return;
+      }
+    }
     if (id != null) {
       _accounts.removeWhere((account) => account.id == id);
       await _preferences?.remove('$_dataPrefix$id');
+      await _preferences?.remove('$_migrationPrefix$id');
     }
     await signOut();
   }
@@ -484,16 +597,67 @@ class AppState extends ChangeNotifier {
     _settings = updated;
     notifyListeners();
     await _persistAll();
+    if (cloudSignedIn) unawaited(_writeCloudProfile());
   }
 
   Future<void> updateProfile({required String name, required String email}) async {
     if (_user == null) return;
-    final updated = _user!.copyWith(name: name.trim(), email: email.trim().toLowerCase());
+    final normalisedEmail = email.trim().toLowerCase();
+    final previousName = _user!.name;
+    final cloudEmailChange =
+        _backend.cloudAvailable && _user!.mode == SessionMode.cloudAccount &&
+            normalisedEmail.isNotEmpty &&
+            normalisedEmail != _user!.email;
+    final updated = _user!.copyWith(
+      name: name.trim(),
+      email: cloudEmailChange ? _user!.email : normalisedEmail,
+    );
     final index = _accounts.indexWhere((account) => account.id == updated.id);
     if (index >= 0) _accounts[index] = updated;
     _user = updated;
+    _authError = null;
+    _cloudError = null;
     notifyListeners();
     await _persistAll();
+    if (!_backend.cloudAvailable || updated.mode != SessionMode.cloudAccount) return;
+    try {
+      if (name.trim() != previousName) {
+        await _backend.auth.updateDisplayName(name.trim());
+      }
+      if (cloudEmailChange) {
+        await _backend.auth.updateEmail(normalisedEmail);
+        _cloudError = 'Check your inbox to confirm the new email address.';
+      }
+      await _writeCloudProfile();
+    } on CloudAuthFailure catch (failure) {
+      _authError = failure.message;
+    } catch (_) {
+      _cloudError = 'Your profile was saved on this device but not updated in the cloud yet.';
+    }
+    notifyListeners();
+  }
+
+  Future<PasswordResetResult> requestPasswordReset(String email) async {
+    final normalisedEmail = email.trim().toLowerCase();
+    _authError = null;
+    _cloudError = null;
+    if (_backend.cloudAvailable) {
+      try {
+        await _backend.auth.sendPasswordResetEmail(normalisedEmail);
+        notifyListeners();
+        return PasswordResetResult.sent;
+      } on CloudAuthFailure catch (failure) {
+        _authError = failure.message;
+        notifyListeners();
+        return PasswordResetResult.failed;
+      } catch (_) {
+        _authError = 'We could not send the reset email. Check your connection and try again.';
+        notifyListeners();
+        return PasswordResetResult.failed;
+      }
+    }
+    final exists = _accounts.any((account) => account.email == normalisedEmail);
+    return exists ? PasswordResetResult.localAccountFound : PasswordResetResult.notFound;
   }
 
   Future<void> syncNow() async {
@@ -507,6 +671,7 @@ class AppState extends ChangeNotifier {
       notifyListeners();
       return;
     }
+    if (_syncStatus == SyncStatus.syncing) return;
     _syncStatus = SyncStatus.syncing;
     notifyListeners();
     final report = await _syncService.push(
@@ -520,6 +685,43 @@ class AppState extends ChangeNotifier {
       await _persistAll();
     }
     notifyListeners();
+  }
+
+  Future<bool> migrateToCloud() async {
+    final uid = _user?.id;
+    if (!_backend.cloudAvailable || uid == null || _user?.mode != SessionMode.cloudAccount) {
+      _migrationMessage = 'Sign in to a cloud account to back up this device.';
+      notifyListeners();
+      return false;
+    }
+    if (isDemoSession) {
+      _migrationMessage = 'Demonstration records are not uploaded to a real account.';
+      notifyListeners();
+      return false;
+    }
+    _syncStatus = SyncStatus.syncing;
+    _migrationMessage = '';
+    notifyListeners();
+    final report = await _syncService.migrate(snapshot: _data.toJson());
+    _syncStatus = report.status;
+    _syncMessage = report.message;
+    _migrationMessage = report.message;
+    if (report.failed == 0 && report.status == SyncStatus.synced) {
+      _data.pendingOperations.clear();
+      await _preferences?.setString(
+        '$_migrationPrefix$uid',
+        DateTime.now().toIso8601String(),
+      );
+    }
+    await _persistAll();
+    notifyListeners();
+    return report.failed == 0 && report.status == SyncStatus.synced;
+  }
+
+  @override
+  void dispose() {
+    _connectivity?.cancel();
+    super.dispose();
   }
 
   Plot? plotById(String? id) {
@@ -688,50 +890,75 @@ class AppState extends ChangeNotifier {
     CalculationRecord calculation, {
     bool createSchedule = true,
   }) async {
-    await _mutate('saveCalculation', calculation.id, () {
+    await _mutate('calculation.upsert', calculation.id, () {
       _data.calculations.add(calculation);
       if (createSchedule) {
+        final previous = _data.scheduleEntries
+            .where((entry) => entry.calculationId == calculation.id)
+            .map((entry) => entry.id)
+            .toList();
+        for (final entryId in previous) {
+          _record('schedule.delete', entryId);
+        }
         _data.scheduleEntries
             .removeWhere((entry) => entry.calculationId == calculation.id);
-        _data.scheduleEntries.addAll(scheduleFor(calculation));
+        final entries = scheduleFor(calculation);
+        _data.scheduleEntries.addAll(entries);
+        for (final entry in entries) {
+          _record('schedule.upsert', entry.id);
+        }
       }
     });
   }
 
   Future<void> deleteCalculation(String id) async {
-    await _mutate('deleteCalculation', id, () {
+    await _mutate('calculation.delete', id, () {
       _data.calculations.removeWhere((calculation) => calculation.id == id);
+      final entries = _data.scheduleEntries
+          .where((entry) => entry.calculationId == id)
+          .map((entry) => entry.id)
+          .toList();
+      for (final entryId in entries) {
+        _record('schedule.delete', entryId);
+      }
       _data.scheduleEntries.removeWhere((entry) => entry.calculationId == id);
     });
   }
 
   Future<void> addPlot(Plot plot) async {
-    await _mutate('addPlot', plot.id, () => _data.plots.add(plot));
+    await _mutate('plot.upsert', plot.id, () => _data.plots.add(plot));
   }
 
   Future<void> updatePlot(Plot plot) async {
-    await _mutate('updatePlot', plot.id, () {
+    await _mutate('plot.upsert', plot.id, () {
       final index = _data.plots.indexWhere((existing) => existing.id == plot.id);
       if (index >= 0) _data.plots[index] = plot;
     });
   }
 
   Future<void> setPlotArchived(String id, bool archived) async {
-    await _mutate('archivePlot', id, () {
+    await _mutate('plot.upsert', id, () {
       final index = _data.plots.indexWhere((plot) => plot.id == id);
       if (index >= 0) _data.plots[index] = _data.plots[index].copyWith(archived: archived);
     });
   }
 
   Future<void> deletePlot(String id) async {
-    await _mutate('deletePlot', id, () {
+    await _mutate('plot.delete', id, () {
       _data.plots.removeWhere((plot) => plot.id == id);
+      final entries = _data.scheduleEntries
+          .where((entry) => entry.plotId == id)
+          .map((entry) => entry.id)
+          .toList();
+      for (final entryId in entries) {
+        _record('schedule.delete', entryId);
+      }
       _data.scheduleEntries.removeWhere((entry) => entry.plotId == id);
     });
   }
 
   Future<void> saveProduct(FertiliserProduct product) async {
-    await _mutate('saveProduct', product.id, () {
+    await _mutate('product.upsert', product.id, () {
       final index = _data.products.indexWhere((existing) => existing.id == product.id);
       if (index >= 0) {
         _data.products[index] = product;
@@ -742,19 +969,19 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> deleteProduct(String id) async {
-    await _mutate('deleteProduct', id, () {
+    await _mutate('product.delete', id, () {
       _data.products.removeWhere((product) => product.id == id);
     });
   }
 
   Future<void> deleteCrop(String id) async {
-    await _mutate('deleteCrop', id, () {
+    await _mutate('crop.delete', id, () {
       _data.crops.removeWhere((crop) => crop.id == id);
     });
   }
 
   Future<void> saveCrop(Crop crop) async {
-    await _mutate('saveCrop', crop.id, () {
+    await _mutate('crop.upsert', crop.id, () {
       final index = _data.crops.indexWhere((existing) => existing.id == crop.id);
       if (index >= 0) {
         _data.crops[index] = crop;
@@ -765,7 +992,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> setScheduleStatus(String id, ScheduleStatus status) async {
-    await _mutate('setScheduleStatus', id, () {
+    await _mutate('schedule.upsert', id, () {
       final index = _data.scheduleEntries.indexWhere((entry) => entry.id == id);
       if (index >= 0) {
         _data.scheduleEntries[index] = _data.scheduleEntries[index].copyWith(
@@ -778,7 +1005,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> rescheduleEntry(String id, DateTime date) async {
-    await _mutate('rescheduleEntry', id, () {
+    await _mutate('schedule.upsert', id, () {
       final index = _data.scheduleEntries.indexWhere((entry) => entry.id == id);
       if (index >= 0) {
         _data.scheduleEntries[index] =
@@ -788,7 +1015,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> toggleEntryReminder(String id) async {
-    await _mutate('toggleEntryReminder', id, () {
+    await _mutate('schedule.upsert', id, () {
       final index = _data.scheduleEntries.indexWhere((entry) => entry.id == id);
       if (index >= 0) {
         _data.scheduleEntries[index] = _data.scheduleEntries[index].copyWith(
@@ -827,7 +1054,8 @@ class AppState extends ChangeNotifier {
       isDemo: false,
       notes: notes,
     );
-    await _mutate('recordApplication', record.id, () {
+    await _mutate('application.upsert', record.id, () {
+      if (scheduleEntry != null) _record('schedule.upsert', scheduleEntry.id);
       _data.applications.add(record);
       if (scheduleEntry != null) {
         final index =
@@ -844,7 +1072,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> updateApplication(ApplicationRecord record) async {
-    await _mutate('updateApplication', record.id, () {
+    await _mutate('application.upsert', record.id, () {
       final index = _data.applications.indexWhere((existing) => existing.id == record.id);
       if (index >= 0) {
         final previous = _data.applications[index];
@@ -871,33 +1099,33 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> deleteApplication(String id) async {
-    await _mutate('deleteApplication', id, () {
+    await _mutate('application.delete', id, () {
       _data.applications.removeWhere((record) => record.id == id);
     });
   }
 
   Future<void> addSeason(SeasonRecord season) async {
-    await _mutate('addSeason', season.id, () => _data.seasons.add(season));
+    await _mutate('season.upsert', season.id, () => _data.seasons.add(season));
   }
 
   Future<void> updateSeason(SeasonRecord season) async {
-    await _mutate('updateSeason', season.id, () {
+    await _mutate('season.upsert', season.id, () {
       final index = _data.seasons.indexWhere((existing) => existing.id == season.id);
       if (index >= 0) _data.seasons[index] = season;
     });
   }
 
   Future<void> deleteSeason(String id) async {
-    await _mutate('deleteSeason', id, () {
+    await _mutate('season.delete', id, () {
       _data.seasons.removeWhere((season) => season.id == id);
     });
   }
 
   Future<void> resetDemoData() async {
     if (_user?.id != demoOwnerId) return;
-    await _mutate('resetDemoData', demoOwnerId, () {
-      _data = _seedDemoData();
-    });
+    _data = _seedDemoData();
+    notifyListeners();
+    await _persistAll();
   }
 
   String newId() => _uuid.v4();

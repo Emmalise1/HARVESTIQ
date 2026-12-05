@@ -4,6 +4,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Applied only when a real Firebase configuration file has been added, so the
+// project still builds and runs offline before cloud setup is complete.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.example.fertiliser_calculator"
     compileSdk = flutter.compileSdkVersion
