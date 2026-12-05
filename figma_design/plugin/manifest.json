@@ -1,0 +1,11 @@
+{
+  "name": "HARVESTIQ Design Builder",
+  "id": "1524806357912468034",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["none"]
+  }
+}

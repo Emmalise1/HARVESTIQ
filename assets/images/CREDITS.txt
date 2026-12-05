@@ -1,0 +1,59 @@
+HARVESTIQ photograph credits
+
+All photographs are sourced from Wikimedia Commons and are redistributed
+under the licence stated for each file.
+
+field.jpg
+  File: File:Rwanda maize lo (4108178537).jpg
+  Author: CIAT
+  Licence: CC BY-SA 2.0
+  Source: https://commons.wikimedia.org/wiki/File:Rwanda_maize_lo_(4108178537).jpg
+
+soil.jpg
+  File: File:Child hand are holding black garden soil in closeup.jpg
+  Author: Shixart1985
+  Licence: CC BY 2.0
+  Source: https://commons.wikimedia.org/wiki/File:Child_hand_are_holding_black_garden_soil_in_closeup.jpg
+
+farmer.jpg
+  File: File:Farmer doing mixed cropping.jpg
+  Author: Adesolive
+  Licence: CC BY-SA 4.0
+  Source: https://commons.wikimedia.org/wiki/File:Farmer_doing_mixed_cropping.jpg
+
+maize.jpg
+  File: File:Maize crop field - geograph.org.uk - 4616767.jpg
+  Author: Evelyn Simak
+  Licence: CC BY-SA 2.0
+  Source: https://commons.wikimedia.org/wiki/File:Maize_crop_field_-_geograph.org.uk_-_4616767.jpg
+
+beans.jpg
+  File: File:Buschbohnen Samengewinnung-Josef Schlaghecken.jpg
+  Author: Schlaghecken Josef
+  Licence: CC BY-SA 4.0
+  Source: https://commons.wikimedia.org/wiki/File:Buschbohnen_Samengewinnung-Josef_Schlaghecken.jpg
+
+potatoes.jpg
+  File: File:CSIRO ScienceImage 4060 Potato crop on farm near Atherton QLD.jpg
+  Author: Willem van Aken, CSIRO
+  Licence: CC BY 3.0
+  Source: https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_4060_Potato_crop_on_farm_near_Atherton_QLD.jpg
+
+tomatoes.jpg
+  File: File:Greenhouse filled with tomato plants and a bucket on the path.jpg
+  Author: Shixart1985
+  Licence: CC BY 2.0
+  Source: https://commons.wikimedia.org/wiki/File:Greenhouse_filled_with_tomato_plants_and_a_bucket_on_the_path.jpg
+
+rice.jpg
+  File: File:Rice field DRC.jpg
+  Author: Abdoulma
+  Licence: CC BY-SA 4.0
+  Source: https://commons.wikimedia.org/wiki/File:Rice_field_DRC.jpg
+
+vegetables.jpg
+  File: File:2016 People's Garden Planting (20160405-AMS-SLS-0007).jpg
+  Author: USDAgov
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:2016_People%27s_Garden_Planting_(20160405-AMS-SLS-0007).jpg
+
