@@ -1,4 +1,4 @@
-![HARVESTIQ Poster](poster.png)
+![HARVESTIQ_Poster](assets/images/harvestiq-poster.png)
 
 # HARVESTIQ – Smart Fertiliser Planning & Farm Management
 
@@ -56,10 +56,10 @@ Experience HARVESTIQ in action.
 
 ### 🌱 Dashboard and Farm Management
 
-| Dashboard | Farm Plots |
-|---|---|
+| Dashboard                               | Farm Plots |
+|-----------------------------------------|---|
 | ![Dashboard](screenshots/dashboard.png) | ![Farm Plots](screenshots/farm-plots.png) |
-| Farm overview and upcoming activities | Create and manage farm plots |
+| Farm overview and upcoming activities   | Create and manage farm plots |
 
 ### 🧮 Fertiliser Calculation
 
