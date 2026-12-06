@@ -228,6 +228,7 @@ HARVESTIQ/
 ├── pubspec.yaml
 ├── pubspec.lock
 └── README.md
+```
 ## 🏗️ Architecture Layers Explained
  
 HARVESTIQ follows a modular, local-first architecture that separates the user interface, application state, business logic, data models, and backend services.
