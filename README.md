@@ -1,3 +1,5 @@
+![HARVESTIQ Poster](poster.png)
+
 # HARVESTIQ – Smart Fertiliser Planning & Farm Management
 
 **Grow smarter. Feed your soil. Harvest more.**
@@ -8,12 +10,12 @@ The application combines a practical fertiliser calculation engine, farm managem
 
 > *Smart. Practical. Data-Driven. Built for Better Farm Management.*
 
-![Flutter](https://img.shields.io/badge/Flutter-Mobile-blue?logo=flutter)
-![Dart](https://img.shields.io/badge/Dart-Language-0175C2?logo=dart)
-![Firebase](https://img.shields.io/badge/Firebase-Backend-FFCA28?logo=firebase)
-![Cloud Firestore](https://img.shields.io/badge/Cloud-Firestore-orange?logo=firebase)
-![Platform](https://img.shields.io/badge/Platform-Android-green?logo=android)
-![Version](https://img.shields.io/badge/Version-1.0.0-success)
+[![Flutter](https://img.shields.io/badge/Flutter-3.8-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev)
+[![Dart](https://img.shields.io/badge/Dart-3.8-0175C2?style=flat-square&logo=dart&logoColor=white)](https://dart.dev)
+[![Provider](https://img.shields.io/badge/Provider-6.x-FF6B35?style=flat-square)](https://pub.dev/packages/provider)
+[![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=flat-square&logo=firebase&logoColor=black)](https://firebase.google.com)
+[![SharedPreferences](https://img.shields.io/badge/SharedPreferences-2.x-4ECDC4?style=flat-square)](https://pub.dev/packages/shared_preferences)
+[![Material 3](https://img.shields.io/badge/Material%203-757575?style=flat-square&logo=material-design&logoColor=white)](https://m3.material.io/)
 
 ---
 
@@ -41,7 +43,7 @@ Experience HARVESTIQ in action.
 
 [![HARVESTIQ Demo Video](https://img.youtube.com/vi/YOUR_YOUTUBE_VIDEO_ID/maxresdefault.jpg)](https://www.youtube.com/watch?v=YOUR_YOUTUBE_VIDEO_ID)
 
-The demonstration covers the application dashboard, plot management, fertiliser calculations, recommendations, application scheduling, records and account functionality.
+*The demonstration covers the application dashboard, plot management, fertiliser calculations, recommendations, application scheduling, records and account functionality.*
 
 ## 📱 Download HARVESTIQ for Android
 
@@ -124,7 +126,6 @@ graph TD
     Network -->|No / Fails| Queue[Retry Queue]:::local
     
     Queue -.->|Retries on reconnect| Sync
-
 ```
 ### State Management – Provider
 
@@ -227,3 +228,361 @@ HARVESTIQ/
 ├── pubspec.yaml
 ├── pubspec.lock
 └── README.md
+## 🏗️ Architecture Layers Explained
+ 
+HARVESTIQ follows a modular, local-first architecture that separates the user interface, application state, business logic, data models, and backend services.
+ 
+### 🎯 Presentation Layer
+ 
+- **Flutter UI:** Responsive Material Design interfaces for farm management and fertiliser planning.
+- **User Interaction:** Forms, navigation, input validation, and interactive controls.
+- **Reusable Components:** Shared widgets, typography, colours, and design elements.
+- **Provider Integration:** Screens react to application state changes.
+ 
+### 🧠 State Management Layer
+ 
+- **Provider:** Centralised application state management through `AppState`.
+- **Reactive Updates:** Automatically refreshes relevant screens when application data changes.
+- **Application Coordination:** Manages plots, calculations, schedules, records, and user preferences.
+- **State Consistency:** Coordinates local data changes with the application's persistence and synchronisation services.
+ 
+### ⚡ Business Logic Layer
+ 
+- **Calculation Engine:** Calculates fertiliser requirements using plot area, crop nutrient targets, and selected fertiliser products.
+- **Unit Conversion:** Supports area conversions between square metres, ares, and hectares.
+- **Product Selection:** Evaluates fertiliser products and their nutrient contributions.
+- **Schedule Planner:** Helps organise fertiliser application activities.
+- **Recommendation Explanations:** Provides understandable explanations of calculation results.
+ 
+### 💾 Data and Persistence Layer
+ 
+- **Local Persistence:** SharedPreferences stores application data locally.
+- **Firebase Authentication:** Supports email/password account authentication.
+- **Cloud Firestore:** Stores eligible user data in user-specific collections.
+- **Offline Support:** Allows supported operations to be saved locally without an active internet connection.
+- **Synchronisation Service:** Uploads eligible queued changes to Firestore when connectivity returns.
+ 
+## ✅ Features in Detail
+ 
+| Feature | Details |
+|---|---|
+| Farm Plot Management | Create, view, update, and manage farm plots with area measurements, crops, and soil information. |
+| Fertiliser Calculator | Calculate fertiliser requirements based on plot area, crop nutrient needs, and selected products. |
+| Area Conversion | Work with square metres, ares, and hectares. |
+| Fertiliser Recommendations | View recommended fertiliser products, quantities, and application guidance. |
+| Nutrient Analysis | Evaluate nutrient contributions, potential oversupply, and remaining nutrient deficits. |
+| Cost Estimation | Estimate fertiliser costs using available product prices and compare options. |
+| Application Scheduling | Organise fertiliser application activities and track upcoming tasks. |
+| Reminders | Manage reminders for planned fertiliser applications. |
+| Application Records | Record actual fertiliser applications and compare them with recommendations. |
+| Application History | Review previous application records and their details. |
+| Seasonal Tracking | Maintain seasonal farming and application information. |
+| Reports | Generate PDF reports and share relevant application information. |
+| Crop and Fertiliser Libraries | Access the application's crop and fertiliser information. |
+| Authentication | Register and sign in using Firebase Authentication. |
+| Offline Functionality | Save supported information locally when internet connectivity is unavailable. |
+| Cloud Synchronisation | Upload eligible locally saved data to user-specific Firestore collections when connectivity returns. |
+ 
+## 🔧 Getting Started
+ 
+### Prerequisites
+ 
+Before running HARVESTIQ, make sure you have:
+ 
+- Flutter SDK compatible with the project's Dart SDK constraint.
+- Dart SDK `^3.13.5`.
+- Android Studio or Visual Studio Code.
+- Flutter and Dart extensions.
+- An Android device or emulator.
+- A Firebase project if you want to use authentication and cloud synchronisation.
+ 
+### Installation
+ 
+**1. Clone the repository**
+ 
+```bash
+git clone https://github.com/Emmalise1/HARVESTIQ.git
+cd HARVESTIQ
+```
+
+**2. Install dependencies**
+
+```bash
+flutter pub get
+```
+
+**3. Configure Firebase**
+
+Firebase configuration is required for the backend features. If you only want to run the application locally, you can use its local-only functionality.
+
+For Android Firebase integration, obtain your own `google-services.json` and place it in:
+
+```text
+android/app/google-services.json
+```
+
+Do not commit Firebase configuration files or private credentials to a public repository.
+
+**4. Run the application**
+
+```bash
+flutter run
+```
+
+**5. Run tests**
+
+```bash
+flutter test
+```
+
+### Firebase Configuration
+
+To enable HARVESTIQ's backend functionality:
+
+1. Create a Firebase project at [Firebase Console](https://console.firebase.google.com/).
+2. Register your Android application in the Firebase project.
+3. Download the Android configuration file, `google-services.json`.
+4. Place the file inside `android/app/`.
+5. Enable Email/Password authentication under Firebase Authentication.
+6. Create a Cloud Firestore database.
+7. Publish the Firestore security rules provided in:
+
+```text
+firebase/firestore.rules
+```
+
+8. Run the application and test account registration, sign-in, and cloud synchronisation.
+
+**Important:** HARVESTIQ supports local-first operation. Eligible local changes can be uploaded to Firestore when internet connectivity returns. The current implementation does not provide complete cloud-to-device restoration or automatic cross-device data recovery.
+
+## 🧪 Testing
+
+HARVESTIQ includes automated tests for supported application functionality, including backend synchronisation behaviour.
+
+Run the test suite using:
+
+```bash
+flutter test
+```
+
+To run a specific test file:
+
+```bash
+flutter test test/backend_sync_test.dart
+```
+
+Recommended manual verification includes:
+
+- Creating and updating farm plots.
+- Checking area unit conversions.
+- Performing fertiliser calculations.
+- Reviewing product recommendations and cost estimates.
+- Creating and managing application schedules.
+- Recording actual fertiliser applications.
+- Generating PDF reports.
+- Registering and signing into a Firebase account.
+- Saving supported information while offline.
+- Reconnecting to the internet and verifying queued data synchronisation.
+
+## 🎨 Theming & Design System
+
+HARVESTIQ uses a consistent visual design system to provide a clear and accessible farming application experience.
+
+The design system includes:
+
+- **Agricultural Identity:** A visual direction inspired by agriculture, soil, crops, and modern farming technology.
+- **Colour System:** Coordinated green and neutral tones that reinforce the application's agricultural identity.
+- **Typography:** Manrope and Inter font families.
+- **Reusable Components:** Shared cards, buttons, input fields, and interface elements.
+- **Consistent Layouts:** Structured spacing, readable content, and consistent navigation.
+- **Visual Feedback:** Clear interface states for user actions, calculations, and synchronisation.
+
+The central theme and reusable design components are maintained within the `lib/core/` directory.
+
+## 🧠 State Management Summary
+
+HARVESTIQ uses the Provider package for application state management.
+
+- **Provider:** Makes application state available throughout the widget tree.
+- **AppState:** Coordinates application data and state changes.
+- **Change Notifications:** Keeps relevant screens updated when application information changes.
+- **Persistence Integration:** Coordinates state changes with local storage.
+- **Backend Integration:** Works with authentication and synchronisation services.
+- **Separation of Concerns:** Keeps interface presentation separate from calculation and data-management logic.
+
+This approach helps maintain a modular application structure and makes individual components easier to manage and test.
+
+## 📦 Persistence & Synchronisation Strategy
+
+HARVESTIQ uses a local-first persistence strategy supported by Firebase services.
+
+### Local Storage
+
+SharedPreferences provides local persistence for supported application data, allowing the application to retain information between sessions.
+
+### Firebase Authentication
+
+Firebase Authentication supports account registration and email/password sign-in.
+
+### Cloud Firestore
+
+Firestore stores eligible user data using user-specific collections.
+
+The backend structure separates user data to support access control and data isolation.
+
+### Offline-to-Online Synchronisation
+
+HARVESTIQ supports the following workflow:
+
+1. A user creates or updates supported information.
+2. The application saves the change locally.
+3. If internet connectivity is unavailable, the eligible change remains queued.
+4. When connectivity returns, the synchronisation service attempts to upload the queued information.
+5. The application updates its synchronisation status when the upload succeeds.
+
+**Current limitation:** Cloud synchronisation is upload-focused. Full cloud-to-device restoration, automatic migration of all local information, and complete multi-device synchronisation are not currently implemented.
+
+## 🌱 Smart Farming & Calculation System
+
+The fertiliser calculation engine is one of HARVESTIQ's central components.
+
+Its responsibilities include:
+
+- Converting different plot area units into a common calculation unit.
+- Evaluating crop nutrient requirements.
+- Selecting appropriate fertiliser products.
+- Calculating fertiliser quantities.
+- Accounting for nutrients already supplied by fertiliser blends.
+- Identifying potential nutrient oversupply and remaining deficits.
+- Estimating purchase quantities using available package or bag sizes.
+- Calculating estimated costs where product prices are available.
+- Identifying missing prices and mixed-currency situations.
+- Producing explanations to help users understand recommendations.
+
+The calculation engine is implemented separately from the user interface, making the calculation logic easier to maintain and test.
+
+**Agricultural note:** Recommendations and estimated prices are planning aids. Actual fertiliser decisions should be checked against soil test results, local agricultural guidance, and current market prices.
+
+## 🎯 Target Audience
+
+HARVESTIQ is designed for:
+
+- **Farmers:** Individuals who need help planning fertiliser applications.
+- **Smallholder Farmers:** Users managing plots of different sizes and crops.
+- **Agricultural Learners:** Students and individuals interested in understanding fertiliser planning.
+- **Farm Managers:** People organising fertiliser schedules and application records.
+- **Agricultural Technology Users:** Individuals interested in using digital tools to support farm management.
+
+## 👥 Contributing
+
+Contributions and suggestions are welcome.
+
+A suggested contribution workflow:
+
+1. Fork the repository.
+2. Create a feature branch.
+
+```bash
+git checkout -b feat/your-feature-name
+```
+
+3. Follow the existing project structure and coding conventions.
+4. Add or update tests where appropriate.
+5. Update documentation when functionality changes.
+6. Commit your changes with a descriptive message.
+
+```bash
+git add .
+git commit -m "feat: describe your improvement"
+git push origin feat/your-feature-name
+```
+
+7. Open a Pull Request with a clear explanation of your changes.
+
+Please consider:
+
+- Maintaining the separation between UI, business logic, and data services.
+- Adding tests for calculation and synchronisation changes.
+- Keeping the documentation up to date.
+- Avoiding the inclusion of private Firebase configuration files.
+- Preserving the application's local-first functionality.
+
+## 🐛 Known Issues & Limitations
+
+- **Agricultural Data:** Recommendations depend on the accuracy and availability of crop nutrient requirements and fertiliser product information.
+- **Price Accuracy:** Estimated costs depend on available product prices and may not reflect current local market prices.
+- **Internet Dependency:** Firebase authentication and cloud uploads require an internet connection.
+- **Cloud Restoration:** The current backend does not provide complete cloud-to-device restoration or automatic cross-device recovery.
+- **Firebase Configuration:** A fresh installation requires its own Firebase Android configuration to enable backend features.
+- **Local Storage:** Locally stored information is not automatically guaranteed to be backed up to the cloud.
+
+## 🔮 Future Enhancements
+
+Potential future improvements include:
+
+- Complete cloud-to-device data restoration.
+- Improved multi-device synchronisation.
+- More crop and fertiliser database entries.
+- Integration with verified local fertiliser prices.
+- More advanced soil analysis and recommendation support.
+- Weather-aware fertiliser application planning.
+- Enhanced agricultural reporting and data visualisation.
+- Expanded language support.
+- More detailed seasonal performance analysis.
+- Additional agricultural advisory resources.
+
+## 🙌 Acknowledgements
+
+HARVESTIQ was developed with the support of the following technologies and communities:
+
+- **Flutter and Dart:** For the application development framework and programming language.
+- **Provider:** For state management.
+- **Firebase:** For authentication and cloud database services.
+- **Cloud Firestore:** For cloud data storage.
+- **SharedPreferences:** For local persistence.
+- **PDF Package:** For report generation.
+- **Connectivity Plus:** For connectivity monitoring.
+- **Material Design:** For interface design principles.
+- **Open-Source Community:** For the tools and packages that support Flutter development.
+
+## 📬 Contact
+
+**Developer:** Emma Lise Iza Kuradusenge  
+**Student ID:** 28246  
+**Project:** HARVESTIQ
+
+- **GitHub Repository:** [Emmalise1/HARVESTIQ](https://github.com/Emmalise1/HARVESTIQ)
+- **Issues and Feedback:** [Report an Issue](https://github.com/Emmalise1/HARVESTIQ/issues)
+- **Android Release:** [Download HARVESTIQ v1.0.0](https://github.com/Emmalise1/HARVESTIQ/releases/tag/v1.0.0)
+
+<br>
+
+---
+
+<div align="center">
+
+### 🌟 Ready to Take Control of Your Farm?
+
+**HARVESTIQ – Where agricultural wisdom meets smart technology! 🌱 🚜**
+
+*Empowering farmers to make informed fertiliser decisions through intuitive design, powerful calculation engines, and offline-first reliability.*
+
+<br>
+
+#### 🚀 Start Planning Smarter Today!
+
+[![Plan Fertiliser](https://img.shields.io/badge/🌱_PLAN_FERTILISER-2ea44f?style=for-the-badge&logoColor=white)](#)
+[![Manage Plots](https://img.shields.io/badge/🚜_MANAGE_PLOTS-0078D4?style=for-the-badge&logoColor=white)](#)
+[![Gain Insights](https://img.shields.io/badge/📊_GAIN_INSIGHTS-2ea44f?style=for-the-badge&logoColor=white)](#)
+
+<br>
+
+*"Your soil, nourished. Your crops, planned. Your harvest, maximised."* 🌾 ✨
+
+<br>
+
+**Happy farming! Let's build better harvests together!** 💪 🌱 🎉
+
+</div>
+
+<br>
