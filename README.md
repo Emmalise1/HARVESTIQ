@@ -1,21 +1,17 @@
-![HARVESTIQ_Poster](assets/images/harvestiq-poster.png)
-
 # HARVESTIQ – Smart Fertiliser Planning & Farm Management
 
-**Grow smarter. Feed your soil. Harvest more.**
-
-HARVESTIQ is a modern Flutter-based agricultural mobile application designed to help farmers plan fertiliser applications, manage farm plots, estimate fertiliser costs and track actual fertiliser usage.
-
-The application combines a practical fertiliser calculation engine, farm management tools, application scheduling, offline-first data storage and Firebase cloud integration to support more organised farm management.
+A premium, multi-platform Flutter application designed specifically for farmers to manage their fertiliser planning, plot management, and seasonal yields smartly. Track applications, calculate nutrient requirements, and gain insights with a beautiful UI and optional Firebase cloud sync.
 
 > *Smart. Practical. Data-Driven. Built for Better Farm Management.*
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.8-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev)
-[![Dart](https://img.shields.io/badge/Dart-3.8-0175C2?style=flat-square&logo=dart&logoColor=white)](https://dart.dev)
-[![Provider](https://img.shields.io/badge/Provider-6.x-FF6B35?style=flat-square)](https://pub.dev/packages/provider)
-[![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=flat-square&logo=firebase&logoColor=black)](https://firebase.google.com)
-[![SharedPreferences](https://img.shields.io/badge/SharedPreferences-2.x-4ECDC4?style=flat-square)](https://pub.dev/packages/shared_preferences)
-[![Material 3](https://img.shields.io/badge/Material%203-757575?style=flat-square&logo=material-design&logoColor=white)](https://m3.material.io/)
+![HARVESTIQ Poster](assets/images/harvestiq-poster.png)
+
+[![Flutter](https://img.shields.io/badge/FLUTTER-3.8-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
+[![Dart](https://img.shields.io/badge/DART-3.8-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
+[![Provider](https://img.shields.io/badge/PROVIDER-6.X-FF6B35?style=for-the-badge)](https://pub.dev/packages/provider)
+[![Firebase](https://img.shields.io/badge/FIREBASE-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)](https://firebase.google.com)
+[![SharedPreferences](https://img.shields.io/badge/SHARED_PREFS-2.X-4ECDC4?style=for-the-badge)](https://pub.dev/packages/shared_preferences)
+[![Material 3](https://img.shields.io/badge/MATERIAL_3-757575?style=for-the-badge&logo=material-design&logoColor=white)](https://m3.material.io/)
 
 ---
 
@@ -36,7 +32,6 @@ The application combines a practical fertiliser calculation engine, farm managem
 - **Firebase Authentication:** Supports email-and-password authentication through Firebase when configured.
 - **Cloud Synchronisation:** Uploads eligible local records to Cloud Firestore, with retry handling when connectivity returns.
 - **Customisable Settings:** Supports preferences for measurement units, currency, language and text size.
-
 ## 🎬 HARVESTIQ Video Demonstration
 
 Experience HARVESTIQ in action.
