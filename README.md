@@ -32,13 +32,16 @@ A premium, multi-platform Flutter application designed specifically for farmers 
 - **Firebase Authentication:** Supports email-and-password authentication through Firebase when configured.
 - **Cloud Synchronisation:** Uploads eligible local records to Cloud Firestore, with retry handling when connectivity returns.
 - **Customisable Settings:** Supports preferences for measurement units, currency, language and text size.
+
 ## 🎬 HARVESTIQ Video Demonstration
 
 Experience HARVESTIQ in action.
 
-[![HARVESTIQ Demo Video](https://img.youtube.com/vi/YOUR_YOUTUBE_VIDEO_ID/maxresdefault.jpg)](https://www.youtube.com/watch?v=YOUR_YOUTUBE_VIDEO_ID)
+<a href="https://www.youtube.com/watch?v=6eKibTdEp9w">
+  <img src="https://img.shields.io/badge/▶_WATCH_ON_YOUTUBE-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch on YouTube">
+</a>
 
-*The demonstration covers the application dashboard, plot management, fertiliser calculations, recommendations, application scheduling, records and account functionality.*
+*"The demonstration covers the application dashboard, plot management, fertiliser calculations, recommendations, application scheduling, records and account functionality."*
 
 ## 📱 Download HARVESTIQ for Android
 
